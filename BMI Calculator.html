@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BMI Calculator</title>
+  <style>
+    :root {
+      --bg: #f3f6f5;
+      --card: #ffffff;
+      --ink: #14231f;
+      --muted: #5b6b66;
+      --line: #d5dfdb;
+      --accent: #0f6b5c;
+      --accent-ink: #ffffff;
+      --err: #b3261e;
+      --under: #3b82c4;
+      --normal: #2e9e6b;
+      --over: #e0a02b;
+      --obese: #d0523a;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1917;
+        --card: #17252b;
+        --ink: #e6efec;
+        --muted: #93a5a0;
+        --line: #2a3d3a;
+        --accent: #4cc3a8;
+        --accent-ink: #0a1512;
+        --err: #f2837b;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #0f1917;
+      --card: #17252b;
+      --ink: #e6efec;
+      --muted: #93a5a0;
+      --line: #2a3d3a;
+      --accent: #4cc3a8;
+      --accent-ink: #0a1512;
+      --err: #f2837b;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif
+    }
+
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 28px 18px 48px
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      margin: 0 0 4px;
+      letter-spacing: -.01em
+    }
+
+    .sub {
+      color: var(--muted);
+      margin: 0 0 22px
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px
+    }
+
+    .seg {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 16px
+    }
+
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 8px 16px;
+      font: inherit;
+      cursor: pointer
+    }
+
+    .seg button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-ink)
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .field {
+      flex: 1 1 120px;
+      margin-bottom: 14px
+    }
+
+    label {
+      display: block;
+      font-size: .9rem;
+      color: var(--muted);
+      margin-bottom: 4px
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      font: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px
+    }
+
+    input:focus-visible,
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px
+    }
+
+    .primary {
+      flex: 1;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: 0;
+      border-radius: 10px;
+      padding: 12px;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer
+    }
+
+    .ghost {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font: inherit;
+      cursor: pointer
+    }
+
+    #error {
+      color: var(--err);
+      min-height: 1.4em;
+      margin: 10px 0 0;
+      font-size: .95rem
+    }
+
+    #result {
+      margin-top: 18px
+    }
+
+    #result[hidden] {
+      display: none
+    }
+
+    .big {
+      font-size: 3.2rem;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -.02em
+    }
+
+    .cat {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 6px 0 2px
+    }
+
+    .scale {
+      position: relative;
+      height: 14px;
+      border-radius: 7px;
+      display: flex;
+      overflow: hidden;
+      margin: 20px 0 6px
+    }
+
+    .scale i {
+      display: block;
+      height: 100%
+    }
+
+    .pin {
+      position: absolute;
+      top: -5px;
+      width: 4px;
+      height: 24px;
+      background: var(--ink);
+      border-radius: 2px;
+      transform: translateX(-2px);
+      transition: left .4s
+    }
+
+    .ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: .75rem;
+      color: var(--muted)
+    }
+
+    .range {
+      margin: 16px 0 0;
+      color: var(--muted)
+    }
+
+    h2 {
+      font-size: 1.1rem;
+      margin: 22px 0 8px
+    }
+
+    ul {
+      margin: 0;
+      padding-left: 20px
+    }
+
+    li {
+      margin-bottom: 6px
+    }
+
+    .note {
+      font-size: .85rem;
+      color: var(--muted);
+      margin-top: 18px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      .pin {
+        transition: none
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <h1>BMI Calculator</h1>
+    <p class="sub">Enter your height and weight.</p>
+
+    <div class="card">
+      <div class="seg" role="group" aria-label="Units">
+        <button type="button" id="uMetric" aria-pressed="true">Metric</button>
+        <button type="button" id="uImperial" aria-pressed="false">Imperial</button>
+      </div>
+
+      <div class="row" id="hMetric">
+        <div class="field"><label for="cm">Height (cm)</label><input id="cm" type="number" inputmode="decimal" min="0"
+            step="any"></div>
+      </div>
+      <div class="row" id="hImperial" hidden>
+        <div class="field"><label for="ft">Height (ft)</label><input id="ft" type="number" inputmode="numeric" min="0"
+            step="1"></div>
+        <div class="field"><label for="inch">Height (in)</label><input id="inch" type="number" inputmode="decimal"
+            min="0" step="any"></div>
+      </div>
+      <div class="row">
+        <div class="field"><label for="wt" id="wtLabel">Weight (kg)</label><input id="wt" type="number"
+            inputmode="decimal" min="0" step="any"></div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" type="button" id="calc">Calculate BMI</button>
+        <button class="ghost" type="button" id="reset">Reset</button>
+      </div>
+      <p id="error" role="alert"></p>
+
+      <div id="result" hidden>
+        <div class="big" id="bmi"></div>
+        <div class="cat" id="cat"></div>
+        <div class="scale" aria-hidden="true">
+          <i style="width:28.33%;background:var(--under)"></i>
+          <i style="width:21.33%;background:var(--normal)"></i>
+          <i style="width:16.67%;background:var(--over)"></i>
+          <i style="width:33.67%;background:var(--obese)"></i>
+          <span class="pin" id="pin"></span>
+        </div>
+        <div class="ticks" aria-hidden="true">
+          <span>10</span><span>18.5</span><span>25</span><span>30</span><span>40+</span>
+        </div>
+        <p class="range" id="range"></p>
+        <h2>Tips for you</h2>
+        <ul id="tips"></ul>
+      </div>
+    </div>
+
+    <p class="note">disclamer this website is made for educational purposes and we dont take any responsiblity for any
+      wrong inforamtion provided by this calculations or for any damages caused by the use of this website by the user.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      var $ = function (id) { return document.getElementById(id); };
+      var imperial = false;
+
+      var TIPS = {
+        under: [
+          "Eat more often: 5 to 6 smaller meals, with protein in each one.",
+          "Add calorie-dense whole foods: nuts, nut butter, dairy, eggs, legumes, olive oil.",
+          "Do resistance training 2 to 3 times a week so added weight is muscle, not only fat.",
+          "Get checked by a doctor to rule out thyroid problems, malabsorption or other causes."
+        ],
+        normal: [
+          "Maintain it: aim for at least 120 minutes gym or other types of physcial activites are recomended.",
+          "Eat balanced diet with proper proteins, fats and carbs.",
+          "Have proper sleep.",
+          "Drink water regularly and limit sugary drinks."
+        ],
+        over: [
+          "Aim for a 300 to 500 kcal per day; avoid crash diets.",
+          "Walk 8,000 to 10,000 steps daily and add 4 strength sessions per week.",
+          "Cut sugary drinks, fried snacks and late-night eating first; they give the biggest return.",
+          "Track weight weekly, not daily. Target a loss of 0.30 to 0.5 kg per week."
+        ],
+        obese: [
+          "See a doctor for a full check-up (blood pressure, blood sugar, cholesterol) before starting a plan.",
+          "Start low-impact exercise (walking, cycling, swimming) and build up gradually.",
+          "Ask for a referral to a dietitian for a structured, sustainable eating plan.",
+          "Aim for 5 to 10% weight loss first; that alone improves most health markers."
+        ]
+      };
+
+      function classify(b) {
+        if (b < 18.5) return { k: "under", t: "Underweight" };
+        if (b < 25) return { k: "normal", t: "Normal weight" };
+        if (b < 30) return { k: "over", t: "Overweight" };
+        return { k: "obese", t: "Obese" };
+      }
+      var COLORS = { under: "var(--under)", normal: "var(--normal)", over: "var(--over)", obese: "var(--obese)" };
+
+      function setUnits(imp) {
+        imperial = imp;
+        $("uMetric").setAttribute("aria-pressed", String(!imp));
+        $("uImperial").setAttribute("aria-pressed", String(imp));
+        $("hMetric").hidden = imp;
+        $("hImperial").hidden = !imp;
+        $("wtLabel").textContent = imp ? "Weight (lb)" : "Weight (kg)";
+        clearAll();
+      }
+
+      function clearAll() {
+        ["cm", "ft", "inch", "wt"].forEach(function (id) { $(id).value = ""; });
+        $("error").textContent = "";
+        $("result").hidden = true;
+      }
+
+      function fail(msg) {
+        $("error").textContent = msg;
+        $("result").hidden = true;
+      }
+
+      function calculate() {
+        var hM, wKg;
+        if (imperial) {
+          var ft = parseFloat($("ft").value), inch = parseFloat($("inch").value || "0");
+          var lb = parseFloat($("wt").value);
+          if (isNaN(ft) || isNaN(inch) || isNaN(lb)) return fail("Enter feet, weight, and inches (0 if none).");
+          if (ft < 0 || inch < 0 || inch >= 12) return fail("Inches must be from 0 to less than 12.");
+          hM = (ft * 12 + inch) * 0.0254;
+          wKg = lb * 0.45359237;
+        } else {
+          var cm = parseFloat($("cm").value), kg = parseFloat($("wt").value);
+          if (isNaN(cm) || isNaN(kg)) return fail("Enter both height and weight as numbers.");
+          hM = cm / 100; wKg = kg;
+        }
+        if (hM < 0.5 || hM > 2.13) return fail("Invalid input: Height must be between 50 cm (1 ft 7 in) and 213 cm (6 ft 11 in).");
+        if (wKg < 10 || wKg > 150) return fail("Invalid input: Weight must be between 10 kg (22 lb) and 150 kg (331 lb).");
+
+        $("error").textContent = "";
+        var bmi = wKg / (hM * hM);
+        var c = classify(bmi);
+
+        $("bmi").textContent = bmi.toFixed(1);
+        $("cat").textContent = c.t;
+        $("cat").style.color = COLORS[c.k];
+
+        var pos = Math.min(Math.max((bmi - 10) / 30, 0), 1) * 100;
+        $("pin").style.left = pos + "%";
+
+        var lo = 18.5 * hM * hM, hi = 24.9 * hM * hM;
+        $("range").textContent = imperial
+          ? "Healthy weight for your height: " + (lo / 0.45359237).toFixed(0) + " to " + (hi / 0.45359237).toFixed(0) + " lb."
+          : "Healthy weight for your height: " + lo.toFixed(1) + " to " + hi.toFixed(1) + " kg.";
+
+        $("tips").innerHTML = "";
+        TIPS[c.k].forEach(function (t) {
+          var li = document.createElement("li");
+          li.textContent = t;
+          $("tips").appendChild(li);
+        });
+        $("result").hidden = false;
+      }
+
+      $("uMetric").addEventListener("click", function () { setUnits(false); });
+      $("uImperial").addEventListener("click", function () { setUnits(true); });
+      $("calc").addEventListener("click", calculate);
+      $("reset").addEventListener("click", clearAll);
+      document.addEventListener("keydown", function (e) { if (e.key === "Enter") calculate(); });
+
+      // ── Bidirectional height conversion ──────────────────────────────────
+      var converting = false; // guard against infinite update loops
+
+      // cm → ft + in  (fires while user types in the cm box)
+      $("cm").addEventListener("input", function () {
+        if (converting) return;
+        var cm = parseFloat(this.value);
+        if (isNaN(cm) || cm <= 0) { $("ft").value = ""; $("inch").value = ""; return; }
+        converting = true;
+        var totalIn = cm / 2.54;
+        $("ft").value = Math.floor(totalIn / 12);
+        $("inch").value = parseFloat((totalIn % 12).toFixed(1));
+        converting = false;
+      });
+
+      // ft or in → cm  (fires while user types in the ft / inch boxes)
+      function feetToCm() {
+        if (converting) return;
+        var ft = parseFloat($("ft").value || "0");
+        var inch = parseFloat($("inch").value || "0");
+        if (isNaN(ft) && isNaN(inch)) { $("cm").value = ""; return; }
+        converting = true;
+        $("cm").value = parseFloat(((ft * 12 + (isNaN(inch) ? 0 : inch)) * 2.54).toFixed(1));
+        converting = false;
+      }
+      $("ft").addEventListener("input", feetToCm);
+      $("inch").addEventListener("input", feetToCm);
+    })();
+  </script>
+</body>
+
+</html>
